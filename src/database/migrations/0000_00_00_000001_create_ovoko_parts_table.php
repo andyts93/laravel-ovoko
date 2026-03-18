@@ -12,6 +12,7 @@ return new class extends Migration {
         Schema::create('ovoko_parts', function (Blueprint $table) {
             $table->bigInteger('id')->primary();
             $table->morphs('ovokable');
+            $table->unsignedInteger('status')->default(0);
             $table->timestamps();
         });
     }

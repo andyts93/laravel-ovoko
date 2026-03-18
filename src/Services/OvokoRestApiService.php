@@ -2,6 +2,8 @@
 
 namespace Andyts93\LaravelOvoko\Services;
 
+use Andyts93\LaravelOvoko\Models\OvokoSetting;
+use Carbon\Carbon;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 
@@ -49,9 +51,32 @@ class OvokoRestApiService
         return $this->makeRequest('POST', '/crm/importCar', $params);
     }
 
+    public function updateCar(int $carId, array $params): array
+    {
+        return $this->makeRequest('POST', '/crm/importCar', [...$params, 'car_id' => $carId]);
+    }
+
     public function importPart(array $params): array
     {
         return $this->makeRequest('POST', '/crm/importPart', $params);
+    }
+
+    public function updatePart(int $partId, $params): array
+    {
+        return $this->makeRequest('POST', '/crm/updatePart', [...$params, 'part_id' => $partId]);
+    }
+
+    public function getOrders(Carbon $dateFrom, Carbon $dateTo): array
+    {
+        return $this->makeRequest('POST', "/v2/get/orders/{$dateFrom->format('Y-m-d')}/{$dateTo->format('Y-m-d')}");
+    }
+
+    public function changePartStatus(int $partId, int $status): array
+    {
+        return $this->makeRequest('POST', '/crm/changePartStatus', [
+            'part_id' => $partId,
+            'status' => $status
+        ]);
     }
 
     /**
@@ -75,9 +100,9 @@ class OvokoRestApiService
 
         $payload = [
             ...$payload,
-            'username' => config('ovoko.username'),
-            'password' => config('ovoko.password'),
-            'user_token' => config('ovoko.user_token')
+            'username' => OvokoSetting::get('username'),
+            'password' => OvokoSetting::get('password'),
+            'user_token' => OvokoSetting::get('user_token')
         ];
 
         $options['form_params'] = $payload;
